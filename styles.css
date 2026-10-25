@@ -1257,6 +1257,14 @@ footer {
     font-size: 1.4rem;
 }
 
+.page-history #school-history-content p {
+    margin-bottom: 1em;
+}
+
+.page-history #school-history-content p:last-child {
+    margin-bottom: 0;
+}
+
 .dynamic-panel {
     display: none;
     background-color: #ffffff;
@@ -1269,6 +1277,27 @@ footer {
 
 .dynamic-panel.active {
     display: block;
+}
+
+.page-history #timeline-title {
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--secondary-color);
+    padding-bottom: 8px;
+}
+
+.page-history .history-timeline-heading {
+    box-sizing: border-box;
+    width: 100%;
+    color: #ffffff;
+    background: var(--primary-color);
+    border-left: 6px solid var(--secondary-color);
+    border-radius: 6px;
+    font-size: 1.17em;
+    line-height: 1.35;
+    margin: 20px 0 0;
+    padding: 14px 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
 
 .dynamic-panel h4 {
@@ -1296,7 +1325,7 @@ footer {
 }
 
 .page-history .timeline-item {
-    margin-bottom: 40px;
+    margin-bottom: 0px;
     position: relative;
     width: 50%;
     border-left: none;
@@ -1340,13 +1369,23 @@ footer {
 }
 
 .timeline-year {
-    font-size: 1.3rem;
+    font-size: 1.17em;
     font-weight: bold;
     color: var(--primary-color);
     margin-bottom: 8px;
-    display: inline-block;
+    display: block;
     border-bottom: 2px solid var(--secondary-color);
     padding-bottom: 2px;
+}
+
+.page-history .timeline-event + .timeline-event {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.page-history .timeline-event p {
+    margin: 0;
 }
 
 .timeline-title {
@@ -1450,10 +1489,35 @@ footer {
 
 .page-gallery .gallery-item {
     display: block;
+    position: relative;
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
     background-color: var(--light-bg);
+}
+
+.page-gallery .gallery-item.is-future {
+    outline: 3px solid #e67e22;
+    box-shadow: 0 8px 24px rgba(192, 57, 43, 0.2), 0 0 0 6px rgba(230, 126, 34, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.page-gallery .gallery-item.is-future:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(192, 57, 43, 0.28), 0 0 0 7px rgba(230, 126, 34, 0.24);
+}
+
+.page-gallery .gallery-upcoming-badge {
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #c0392b, #e67e22);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .page-gallery .gallery-item img {
@@ -1475,27 +1539,49 @@ footer {
     margin-bottom: 5px;
 }
 
-.page-gallery .inline-links-container {
-    flex-wrap: wrap;
-}
-
 .page-gallery .gallery-date {
     white-space: nowrap;
     font-size: 0.85rem;
     color: var(--text-muted);
 }
 
-.page-gallery .gallery-date-separated {
+.page-gallery .gallery-date-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    flex-wrap: wrap;
     margin-top: 8px;
     padding-top: 8px;
     border-top: 1px dashed #eee;
 }
 
+.page-gallery .gallery-date-future {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #fff0e0;
+    color: #a84300;
+    font-weight: 800;
+}
+
+.page-gallery .gallery-date-separated {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
 .page-gallery .sub-links-inline {
     gap: 4px;
-    flex-grow: 1;
+    flex: 0 0 auto;
     justify-content: flex-end;
+    margin-left: auto;
     width: auto;
+}
+
+.page-gallery .gallery-date-row.has-links .gallery-upcoming-badge {
+    margin-left: 0;
 }
 
 .sub-btn {
@@ -1867,6 +1953,24 @@ footer {
     justify-content: center;
 }
 
+.master-section + .master-section {
+    margin-top: 50px;
+}
+
+.master-section-title {
+    box-sizing: border-box;
+    width: 100%;
+    color: #ffffff;
+    background: var(--primary-color);
+    border-left: 6px solid var(--secondary-color);
+    border-radius: 6px;
+    font-size: 1.17em;
+    line-height: 1.35;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
 .principal-card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
@@ -1887,6 +1991,17 @@ footer {
     object-fit: cover;
     border-radius: 6px;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.principal-card .principal-name {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    margin-top: 12px;
+}
+
+.principal-card .principal-year {
+    color: var(--text-muted);
+    margin-top: 4px;
 }
 
 .song-card {

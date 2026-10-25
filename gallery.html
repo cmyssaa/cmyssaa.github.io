@@ -22,7 +22,7 @@
     </noscript>
 
     <section class="page-banner banner-photo">
-        <h2>相簿</h2>
+        <h2>相簿及最新動態</h2>
         <p>珍藏經典時刻 ‧ 記錄鳴遠回憶</p>
     </section>
 
@@ -103,6 +103,25 @@
             return anchor;
         }
 
+        function isFutureAlbumDate(value) {
+            const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(value || '');
+            if (!match) return false;
+
+            const [, year, month, day = '1'] = match;
+            const albumDate = new Date(Number(year), Number(month) - 1, Number(day));
+            if (
+                albumDate.getFullYear() !== Number(year) ||
+                albumDate.getMonth() !== Number(month) - 1 ||
+                albumDate.getDate() !== Number(day)
+            ) {
+                return false;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return albumDate > today;
+        }
+
         function renderGalleryList(albums) {
             const grid = document.getElementById('default-gallery-grid');
             grid.replaceChildren();
@@ -113,6 +132,9 @@
                 if (!coverLink?.album && !coverLink?.url) return;
                 const item = document.createElement(coverLink?.album || coverLink?.url ? 'a' : 'div');
                 item.className = 'gallery-item';
+                if (isFutureAlbumDate(album.date)) {
+                    item.classList.add('is-future');
+                }
                 if (coverLink?.album) {
                     item.href = `gallery.html?${encodeURIComponent(coverLink.album)}`;
                     item.dataset.album = coverLink.album;
@@ -131,23 +153,31 @@
                 info.appendChild(title);
 
                 if (album.date) {
+                    const dateRow = document.createElement('div');
+                    dateRow.className = 'gallery-date-row';
                     const date = document.createElement('div');
                     date.className = `gallery-date${album.links?.length ? '' : ' gallery-date-separated'}`;
+                    if (isFutureAlbumDate(album.date)) {
+                        date.classList.add('gallery-date-future');
+                    }
                     date.textContent = `📅 ${album.date}`;
-                    info.appendChild(date);
-                }
+                    dateRow.appendChild(date);
 
-                if (album.links?.length) {
-                    const linksContainer = document.createElement('div');
-                    linksContainer.className = 'inline-links-container';
-                    const date = info.querySelector('.gallery-date');
-                    if (date) linksContainer.appendChild(date);
+                    if (album.links?.length) {
+                        dateRow.classList.add('has-links');
+                        const links = document.createElement('div');
+                        links.className = 'sub-links-inline';
+                        album.links.forEach((link) => links.appendChild(createAlbumLink(link)));
+                        dateRow.appendChild(links);
+                    }
 
-                    const links = document.createElement('div');
-                    links.className = 'sub-links-inline';
-                    album.links.forEach((link) => links.appendChild(createAlbumLink(link)));
-                    linksContainer.appendChild(links);
-                    info.appendChild(linksContainer);
+                    if (isFutureAlbumDate(album.date)) {
+                        const badge = document.createElement('span');
+                        badge.className = 'gallery-upcoming-badge';
+                        badge.textContent = '即將舉行';
+                        dateRow.appendChild(badge);
+                    }
+                    info.appendChild(dateRow);
                 }
 
                 const image = document.createElement('img');
