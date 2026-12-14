@@ -5,8 +5,8 @@
             "image": "./gallery/cover/20261212.jpg",
             "date": "2026-12-12",
             "links": [
-                { "label": "Facebook", "url": "https://www.facebook.com/share/p/1X3f82EqTW" },
-                { "label": "YouTube", "url": "https://www.facebook.com/share/p/1DyvVWPxYM" }
+                { "label": "Facebook", "url": "https://www.facebook.com/share/p/1X3f82EqTW"},
+                { "label": "YouTube" , "url": "https://www.youtube.com/playlist?list=PLRG98jjzw4Qg"}
             ]
         },
         {
@@ -23,13 +23,7 @@
             "title": "75週年鑽禧校慶",
             "image": "./gallery/2025_75th/1/photos/75周年晚宴照片%20學生與校友合照18.jpg",
             "date": "2025-12-19",
-			"url": "https://www.facebook.com/share/p/17hqoX6amA",
-            "links": [
-                { "label": "輯一", "album": "2025_75th/1" },
-                { "label": "輯二", "album": "2025_75th/2" },
-                { "label": "輯三", "album": "2025_75th/3" },
-                { "label": "輯四 (FB)", "url": "https://www.facebook.com/share/p/17hqoX6amA" }
-            ]
+			"url": "https://www.facebook.com/share/p/17hqoX6amA"
         },
         {
             "title": "74週年校慶",

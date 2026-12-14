@@ -97,7 +97,16 @@
                 anchor.href = link.url;
                 anchor.target = '_blank';
                 anchor.rel = 'noopener noreferrer';
-                anchor.classList.add('fb-btn');
+                const linkLabel = String(link.label || '').toLowerCase();
+                if (linkLabel === 'facebook' || linkLabel === 'fb') {
+                    anchor.classList.add('fb-btn');
+                } else if (linkLabel === 'youtube' || linkLabel === 'yt') {
+                    anchor.classList.add('youtube-btn');
+                } else if (linkLabel === 'instagram' || linkLabel === 'ig') {
+                    anchor.classList.add('ig-btn');
+                } else {
+                    anchor.classList.add('fb-btn');
+                }
             }
 
             return anchor;
