@@ -4,7 +4,10 @@
             "title": "76週年校慶",
             "image": "./gallery/cover/20261212.jpg",
             "date": "2026-12-12",
-            "url": "event.html?event-76th"
+            "links": [
+                { "label": "Facebook", "url": "https://www.facebook.com/share/p/1X3f82EqTW" },
+                { "label": "YouTube", "url": "https://www.facebook.com/share/p/1DyvVWPxYM" }
+            ]
         },
         {
             "title": "鳴遠大重聚",
@@ -37,7 +40,7 @@
         {
             "title": "65週年校慶",
             "image": "./gallery/2015_65th/photos/5Q6A1360-1024.jpg",
-            "date": "2015-12",
+            "date": "2015-12-19",
             "album": "2015_65th"
         },
         {
