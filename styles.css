@@ -1064,6 +1064,7 @@ footer {
     padding: 22px 20px;
     border-top: 4px solid var(--primary-color);
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    scroll-margin-top: 20px;
 }
 
 .committee-card.full-width {
@@ -1077,12 +1078,27 @@ footer {
 }
 
 .committee-role {
+    display: flex;
+    align-items: center;
     font-size: 1.1rem;
     font-weight: bold;
     color: var(--primary-color);
     margin-bottom: 12px;
     border-bottom: 1px solid #ddd;
     padding-bottom: 8px;
+}
+
+.committee-card-anchor {
+    margin-left: auto;
+    padding-left: 8px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.committee-card-anchor:hover,
+.committee-card-anchor:focus-visible {
+    color: var(--primary-color);
 }
 
 .member-list {
