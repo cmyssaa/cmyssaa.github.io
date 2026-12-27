@@ -30,8 +30,7 @@
         <div class="committee-grid">
             <div class="committee-card" id="teacher-honorary-advisors">
                 <div class="committee-role">
-                    👑 老師榮譽顧問
-                    <a class="committee-card-anchor" href="#teacher-honorary-advisors" aria-label="連結至老師榮譽顧問">#</a>
+                    <a class="committee-title-link" href="#teacher-honorary-advisors">👑 老師榮譽顧問</a>
                 </div>
                 <div class="member-list">
                     <span class="member-name">郭勝南 前副校長</span>
@@ -42,8 +41,7 @@
             </div>
             <div class="committee-card" id="alumni-honorary-advisors">
                 <div class="committee-role">
-                    👑 校友榮譽顧問
-                    <a class="committee-card-anchor" href="#alumni-honorary-advisors" aria-label="連結至校友榮譽顧問">#</a>
+                    <a class="committee-title-link" href="#alumni-honorary-advisors">👑 校友榮譽顧問</a>
                 </div>
                 <div class="member-list">
                     <span class="member-name">邱建成 先生</span>
@@ -53,8 +51,7 @@
             </div>
             <div class="committee-card" id="committee-team">
                 <div class="committee-role">
-                    💼 幹事團隊
-                    <a class="committee-card-anchor" href="#committee-team" aria-label="連結至幹事團隊">#</a>
+                    <a class="committee-title-link" href="#committee-team">💼 幹事團隊</a>
                 </div>
                 <div class="member-list">
                     <span class="member-name"><strong>主席　：</strong>陳美美 女士</span>
@@ -66,8 +63,7 @@
             </div>
             <div class="committee-card" id="liaison-team">
                 <div class="committee-role">
-                    🤝 聯絡團隊
-                    <a class="committee-card-anchor" href="#liaison-team" aria-label="連結至聯絡團隊">#</a>
+                    <a class="committee-title-link" href="#liaison-team">🤝 聯絡團隊</a>
                 </div>
                 <div class="member-list">
                     <span class="member-name">潘先麗 女士</span>
@@ -81,29 +77,22 @@
             </div>
 			<div class="committee-card full-width" id="graduation-contacts">
                 <div class="committee-role">
-                    🤝 畢業班聯絡人
-                    <a class="committee-card-anchor" href="#graduation-contacts" aria-label="連結至畢業班聯絡人">#</a>
+                    <a class="committee-title-link" href="#graduation-contacts">🤝 畢業班聯絡人</a>
+                    <a class="alumni-list-link graduation-contact-all-link" href="alumni.html">瀏覽每屆畢業班校友名單</a>
                 </div>
                 <div class="graduation-contact-table-wrap">
                     <table class="graduation-contact-table">
                         <thead>
                             <tr>
+                                <th scope="col">班</th>
                                 <th scope="col">年份</th>
                                 <th scope="col">年級</th>
                                 <th scope="col">聯絡人</th>
                                 <th scope="col">地區</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr><td>1970</td><td>中五</td><td>周傑文 先生</td><td>加拿大<br>多倫多</td></tr>
-                            <tr><td>1984</td><td>中五</td><td>陳少蘭 女士</td><td> </td></tr>
-                            <tr><td>1987</td><td>中五</td><td>楊偉祥 先生</td><td> </td></tr>
-							 <tr><td>1988</td><td>中五</td><td>鄭智偉 先生</td><td> </td></tr>
-							 <tr><td>1989</td><td>中六</td><td>鄭智偉 先生</td><td> </td></tr>
-                            <tr><td>1989</td><td>中五</td><td>黎國華 先生</td><td> </td></tr>
-                            <tr><td>1991</td><td>中五</td><td>許俊傑 先生</td><td> </td></tr>
-                            <tr><td>1992</td><td>中六</td><td>陳美美 女士</td><td> </td></tr>
-                            <tr><td>1992</td><td>中五</td><td>羅煥良 先生</td><td> </td></tr>
+                        <tbody id="graduation-contact-rows" aria-live="polite">
+                            <tr><td colspan="5" role="status">正在載入畢業班聯絡人資料…</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -124,5 +113,118 @@
         </div>
     </main>
     <div id="site-footer"></div>
+    <script>
+        (async function loadGraduationContacts() {
+            const tableBody = document.getElementById('graduation-contact-rows');
+
+            function showMessage(message) {
+                const row = document.createElement('tr');
+                const cell = document.createElement('td');
+                cell.colSpan = 5;
+                cell.setAttribute('role', 'status');
+                cell.textContent = message;
+                row.appendChild(cell);
+                tableBody.replaceChildren(row);
+            }
+
+            function createClassLink(label, classId) {
+                const link = document.createElement('a');
+                link.className = 'alumni-list-link';
+                link.href = `alumni.html?${encodeURIComponent(classId)}`;
+                link.textContent = label;
+                return link;
+            }
+
+            function createLocationLink(url) {
+                const locationUrl = new URL(url, window.location.href);
+                if (locationUrl.protocol !== 'http:' && locationUrl.protocol !== 'https:') {
+                    throw new Error('Invalid alumni location link');
+                }
+
+                const link = document.createElement('a');
+                link.className = 'alumni-list-link';
+                link.href = locationUrl.href;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                return link;
+            }
+
+            function formatGrade(grade) {
+                const gradeNames = { 5: '中五', 6: '中六', 7: '中七' };
+                return gradeNames[grade] || `中${grade}`;
+            }
+
+            try {
+                const response = await fetch('alumni.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (!Array.isArray(data.classes)) {
+                    throw new Error('Invalid alumni data');
+                }
+
+                const contacts = data.classes.flatMap((cohort) =>
+                    cohort.alumni
+                        .filter((alumnus) => alumnus.contact)
+                        .map((alumnus) => ({
+                            classId: cohort.id,
+                            classNumber: cohort.class,
+                            year: cohort.year,
+                            grade: cohort.grade,
+                            name: alumnus.name,
+                            title: alumnus.title || '',
+                            location: (alumnus.location || '').trim() || '香港',
+                            link: alumnus.link || ''
+                        }))
+                ).sort((first, second) =>
+                    first.classNumber - second.classNumber || first.year - second.year
+                );
+
+                if (contacts.length === 0) {
+                    showMessage('暫無畢業班聯絡人資料。');
+                    return;
+                }
+
+                const rows = document.createDocumentFragment();
+                contacts.forEach((contact) => {
+                    const row = document.createElement('tr');
+                    const classCell = document.createElement('td');
+                    const yearCell = document.createElement('td');
+                    const gradeCell = document.createElement('td');
+                    const nameCell = document.createElement('td');
+                    const locationCell = document.createElement('td');
+
+                    classCell.textContent = contact.classNumber;
+                    yearCell.appendChild(createClassLink(String(contact.year), contact.classId));
+                    gradeCell.appendChild(createClassLink(formatGrade(contact.grade), contact.classId));
+                    nameCell.textContent = contact.title
+                        ? `${contact.name} ${contact.title}`
+                        : contact.name;
+                    const locationParts = contact.location.split(/\s+/).filter(Boolean);
+                    const locationContent = contact.link && locationParts.length > 0
+                        ? createLocationLink(contact.link)
+                        : locationCell;
+                    locationParts.forEach((part, index) => {
+                        if (index > 0) {
+                            locationContent.appendChild(document.createElement('br'));
+                        }
+                        locationContent.appendChild(document.createTextNode(part));
+                    });
+                    if (locationContent !== locationCell) {
+                        locationCell.appendChild(locationContent);
+                    }
+
+                    row.append(classCell, yearCell, gradeCell, nameCell, locationCell);
+                    rows.appendChild(row);
+                });
+                tableBody.replaceChildren(rows);
+            } catch (error) {
+                console.error('畢業班聯絡人資料載入失敗:', error);
+                showMessage('畢業班聯絡人資料載入失敗，請稍後再試。');
+            }
+        })();
+    </script>
 </body>
 </html>

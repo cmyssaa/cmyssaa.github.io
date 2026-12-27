@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>畢業班校友名單 | 天主教鳴遠中學校友會</title>
+    <meta name="description" content="天主教鳴遠中學畢業班校友名單。">
+    <meta property="og:title" content="畢業班校友名單 | 天主教鳴遠中學校友會">
+    <meta property="og:description" content="查閱各屆畢業班校友名單">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo.png">
+    <link rel="icon" href="logo.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="layout.js" defer></script>
+</head>
+<body class="page-alumni">
+    <div id="site-header"></div>
+    <noscript>
+        <nav><a href="index.html">首頁</a> · <a href="committee.html">幹事會</a></nav>
+    </noscript>
+
+    <section class="page-banner banner-photo">
+        <h2>畢業班校友名單</h2>
+        <p>尋找同屆校友 ‧ 重拾鳴遠回憶</p>
+    </section>
+
+    <main class="container" id="main-content">
+        <section class="alumni-list-panel" aria-labelledby="alumni-page-heading">
+            <div class="alumni-list-heading-row">
+                <h1 id="alumni-page-heading">
+                    <span class="alumni-class-choice">
+                        <select id="alumni-class-select" aria-label="選擇畢業年份及年級">
+                            <option value="">請選擇</option>
+                        </select>
+                    </span>
+                    <span>畢業班校友名單</span>
+                </h1>
+                <a href="committee.html#graduation-contacts">瀏覽畢業班聯絡人</a>
+            </div>
+            <div class="alumni-table-wrap" id="alumni-table-wrap" hidden>
+                <table class="alumni-name-table" id="alumni-name-table">
+                    <caption id="alumni-table-caption" class="visually-hidden"></caption>
+                    <tbody id="alumni-name-list"></tbody>
+                </table>
+            </div>
+            <p id="alumni-list-status" class="alumni-list-status" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <div id="site-footer"></div>
+
+    <script>
+        const classSelect = document.getElementById('alumni-class-select');
+        const listStatus = document.getElementById('alumni-list-status');
+        const tableWrap = document.getElementById('alumni-table-wrap');
+        const tableCaption = document.getElementById('alumni-table-caption');
+        const nameList = document.getElementById('alumni-name-list');
+        const mobileColumnLayout = window.matchMedia('(max-width: 600px)');
+
+        function formatGrade(grade) {
+            const gradeNames = { 5: '中五', 6: '中六', 7: '中七' };
+            return gradeNames[grade] || `中${grade}`;
+        }
+
+        function renderClass(selectedClass) {
+            const alumni = [...selectedClass.alumni].sort((first, second) => first.seq - second.seq);
+            const namesPerRow = mobileColumnLayout.matches
+                ? 5
+                : selectedClass.year <= 2000 ? 13 : 18;
+
+            tableCaption.textContent = `${selectedClass.year}年 ${formatGrade(selectedClass.grade)} 畢業班校友名單`;
+            nameList.replaceChildren();
+
+            for (let index = 0; index < alumni.length; index += namesPerRow) {
+                const row = document.createElement('tr');
+                alumni.slice(index, index + namesPerRow).forEach((alumnus) => {
+                    const cell = document.createElement('td');
+                    cell.className = 'alumni-name-cell';
+                    if (alumnus.contact === '1') {
+                        const name = document.createElement('span');
+                        name.className = 'alumni-contact-name';
+                        name.textContent = alumnus.name;
+                        cell.appendChild(name);
+                    } else {
+                        cell.textContent = alumnus.name;
+                    }
+                    row.appendChild(cell);
+                });
+                nameList.appendChild(row);
+            }
+
+            listStatus.textContent = `共 ${alumni.length} 位校友`;
+            tableWrap.hidden = false;
+        }
+
+        function selectClass(classes, classId) {
+            const selectedClass = classes.find((entry) => entry.id === classId);
+            if (!selectedClass) {
+                classSelect.value = '';
+                tableWrap.hidden = true;
+                listStatus.textContent = classId
+                    ? '找不到該畢業班的校友名單。'
+                    : '';
+                return;
+            }
+
+            classSelect.value = selectedClass.id;
+            renderClass(selectedClass);
+        }
+
+        async function loadAlumniList() {
+            try {
+                const response = await fetch('alumni.json');
+                if (!response.ok) {
+                    throw new Error(`HTTP Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                if (!Array.isArray(data.classes)) {
+                    throw new Error('Invalid alumni data');
+                }
+
+                const classes = [...data.classes].sort((first, second) =>
+                    first.class - second.class || first.year - second.year
+                );
+                classes.forEach((entry) => {
+                    const option = document.createElement('option');
+                    option.value = entry.id;
+                    option.textContent = `第 ${entry.class} 班 ${entry.year}年 ${formatGrade(entry.grade)}`;
+                    classSelect.appendChild(option);
+                });
+
+                const queryParameters = new URLSearchParams(window.location.search);
+                const requestedClass = queryParameters.has('class')
+                    ? queryParameters.get('class')
+                    : queryParameters.keys().next().value;
+                selectClass(classes, requestedClass);
+
+                mobileColumnLayout.addEventListener('change', () => {
+                    const selectedClass = classes.find((entry) => entry.id === classSelect.value);
+                    if (selectedClass) {
+                        renderClass(selectedClass);
+                    }
+                });
+
+                classSelect.addEventListener('change', () => {
+                    const url = new URL(window.location.href);
+                    url.search = classSelect.value ? `?${encodeURIComponent(classSelect.value)}` : '';
+                    window.history.replaceState(null, '', url);
+                    selectClass(classes, classSelect.value);
+                    if (classSelect.value) {
+                        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                            ? 'auto'
+                            : 'smooth';
+                        tableWrap.scrollIntoView({ behavior, block: 'start' });
+                    }
+                });
+            } catch (error) {
+                console.error('校友名單載入失敗:', error);
+                classSelect.disabled = true;
+                listStatus.textContent = '校友名單載入失敗，請稍後再試。';
+            }
+        }
+
+        loadAlumniList();
+    </script>
+</body>
+</html>
