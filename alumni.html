@@ -29,9 +29,11 @@
             <div class="alumni-list-heading-row">
                 <h1 id="alumni-page-heading">
                     <span class="alumni-class-choice">
+                        <button type="button" id="previous-class" aria-label="上一班" title="上一班" disabled>◀️</button>
                         <select id="alumni-class-select" aria-label="選擇畢業年份及年級">
                             <option value="">請選擇</option>
                         </select>
+                        <button type="button" id="next-class" aria-label="下一班" title="下一班" disabled>▶️</button>
                     </span>
                     <span>畢業班校友名單</span>
                 </h1>
@@ -55,6 +57,8 @@
         const tableWrap = document.getElementById('alumni-table-wrap');
         const tableCaption = document.getElementById('alumni-table-caption');
         const nameList = document.getElementById('alumni-name-list');
+        const previousClassButton = document.getElementById('previous-class');
+        const nextClassButton = document.getElementById('next-class');
         const mobileColumnLayout = window.matchMedia('(max-width: 600px)');
 
         function formatGrade(grade) {
@@ -123,6 +127,21 @@
                 const classes = [...data.classes].sort((first, second) =>
                     first.class - second.class || first.year - second.year
                 );
+                function updateClassNavigation() {
+                    const selectedIndex = classes.findIndex((entry) => entry.id === classSelect.value);
+                    previousClassButton.disabled = selectedIndex <= 0;
+                    nextClassButton.disabled = selectedIndex >= classes.length - 1;
+                }
+
+                function navigateClass(offset) {
+                    const selectedIndex = classes.findIndex((entry) => entry.id === classSelect.value);
+                    const targetClass = classes[selectedIndex + offset];
+                    if (targetClass) {
+                        classSelect.value = targetClass.id;
+                        classSelect.dispatchEvent(new Event('change'));
+                    }
+                }
+
                 classes.forEach((entry) => {
                     const option = document.createElement('option');
                     option.value = entry.id;
@@ -135,6 +154,7 @@
                     ? queryParameters.get('class')
                     : queryParameters.keys().next().value;
                 selectClass(classes, requestedClass);
+                updateClassNavigation();
 
                 mobileColumnLayout.addEventListener('change', () => {
                     const selectedClass = classes.find((entry) => entry.id === classSelect.value);
@@ -148,11 +168,33 @@
                     url.search = classSelect.value ? `?${encodeURIComponent(classSelect.value)}` : '';
                     window.history.replaceState(null, '', url);
                     selectClass(classes, classSelect.value);
+                    updateClassNavigation();
                     if (classSelect.value) {
                         const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
                             ? 'auto'
                             : 'smooth';
                         tableWrap.scrollIntoView({ behavior, block: 'start' });
+                    }
+                });
+
+                previousClassButton.addEventListener('click', () => navigateClass(-1));
+                nextClassButton.addEventListener('click', () => navigateClass(1));
+                document.addEventListener('keydown', (event) => {
+                    if (event.altKey || event.ctrlKey || event.metaKey) {
+                        return;
+                    }
+
+                    if (event.target instanceof Element &&
+                        event.target.closest('input, textarea, [contenteditable="true"]')) {
+                        return;
+                    }
+
+                    if (event.key === 'ArrowLeft') {
+                        event.preventDefault();
+                        previousClassButton.click();
+                    } else if (event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        nextClassButton.click();
                     }
                 });
             } catch (error) {
